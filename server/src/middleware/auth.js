@@ -1,10 +1,17 @@
-// Fresher-level auth: client sends the logged-in user id in a header.
-// (No JWT/bcrypt — kept simple like the original PHP session version.)
+import jwt from "jsonwebtoken";
+
 export default function auth(req, res, next) {
-  const userId = Number(req.header("x-user-id"));
-  if (!userId) {
+  const token = req.header("authorization")?.replace(/^Bearer\s+/i, "");
+  if (!token || !process.env.JWT_SECRET) {
     return res.status(401).json({ ok: false, message: "Not logged in" });
   }
-  req.userId = userId;
-  next();
+  try {
+    const payload = jwt.verify(token, process.env.JWT_SECRET);
+    req.userId = Number(payload.sub);
+    req.isAdmin = Boolean(payload.isAdmin);
+    if (!req.userId) throw new Error("Invalid token");
+    next();
+  } catch {
+    return res.status(401).json({ ok: false, message: "Session expired. Please log in again." });
+  }
 }

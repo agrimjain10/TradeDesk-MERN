@@ -60,6 +60,23 @@ tradesim-mern/
 
 ## Getting Started
 
+### Production deployment (Railway)
+
+This repository includes `railway.toml` to deploy the React app and Express API as one service,
+plus a Railway MySQL service in the same project.
+
+1. Create a Railway project and add a **MySQL** service.
+2. Deploy this GitHub repository. Railway will use the included build and start commands.
+3. In the application service, create these variables using Railway's MySQL variable references:
+   - `DB_HOST=${{MySQL.MYSQLHOST}}`, `DB_PORT=${{MySQL.MYSQLPORT}}`, `DB_USER=${{MySQL.MYSQLUSER}}`
+   - `DB_PASSWORD=${{MySQL.MYSQLPASSWORD}}`, `DB_NAME=${{MySQL.MYSQLDATABASE}}`
+   - `NODE_ENV=production`, `JWT_SECRET` (a long random value), `ADMIN_USERNAME`, and `ADMIN_PASSWORD`.
+4. Generate a public domain. The service serves both the frontend and `/api`, so no `VITE_API_URL` or CORS setting is needed.
+
+Do not use the local demo credentials in production. On an empty production database, the configured administrator is created automatically at first boot.
+
+### Local development
+
 ### 1. Database
 Make sure MySQL is running, then create the schema:
 ```bash
@@ -69,7 +86,7 @@ mysql -u root -p < server/db.sql
 ### 2. Backend
 ```bash
 cd server
-cp .env.example .env      # set your MySQL user/password
+cp .env.example .env      # set MySQL and JWT values
 npm install
 npm start                 # runs on http://localhost:5000
 ```
@@ -83,7 +100,7 @@ npm run dev               # runs on http://localhost:5173
 
 The frontend proxies `/api` calls to the backend automatically (see `vite.config.js`).
 
-### Demo login
+### Development demo login
 ```
 username: agrim
 password: 123
@@ -113,5 +130,4 @@ password: 123
 ## Notes
 - Live data comes from public market APIs and works only during/after market hours with
   internet access.
-- Authentication is kept simple (no JWT) — the logged-in user id is sent via an `x-user-id`
-  header, matching the scope of the original project.
+- Production authentication uses signed seven-day JWT sessions and bcrypt password hashes.

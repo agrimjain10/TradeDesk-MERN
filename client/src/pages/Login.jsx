@@ -26,7 +26,7 @@ export default function Login() {
     <div className="auth-card">
       <p className="small-title">Welcome</p>
       <h2>{mode === "login" ? "Login" : "Create account"}</h2>
-      <p className="help-text">Login to enter TradeSim. (Try demo: agrim / 123)</p>
+      <p className="help-text">Login to enter TradeSim.</p>
 
       <form onSubmit={submit} className="auth-form">
         <input

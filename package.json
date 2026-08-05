@@ -1,0 +1,11 @@
+{
+  "name": "tradesim",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "npm --prefix server ci && npm --prefix client ci && npm --prefix client run build",
+    "start": "npm --prefix server start"
+  }
+}

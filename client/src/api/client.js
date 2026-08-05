@@ -1,14 +1,11 @@
 import axios from "axios";
 
-const api = axios.create({ baseURL: "/api" });
+const api = axios.create({ baseURL: import.meta.env.VITE_API_URL || "/api" });
 
-// Attach logged-in user id (stored after login) to every request.
+// Attach the signed session token to every authenticated request.
 api.interceptors.request.use((config) => {
-  const raw = localStorage.getItem("tradesim_user");
-  if (raw) {
-    const user = JSON.parse(raw);
-    if (user?.id) config.headers["x-user-id"] = user.id;
-  }
+  const token = localStorage.getItem("tradesim_token");
+  if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;
 });
 
